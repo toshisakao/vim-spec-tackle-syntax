@@ -1,71 +1,68 @@
-" Vim syntax file
 
 if exists("b:current_syntax")
   finish
 endif
 
-" --- 1. Basic Lark Structure ---
+" --- 1. Comments ---
+" Matches # followed by anything until the end of the line
+syn match tcklComment "#.*$" contains=@Spell
 
-" Meta-statements (%import, %ignore)
-syn match larkStatement "^\s*%\(ignore\|import\|declare\|override\|extend\)"
+" --- 2. Main Keywords ---
+" Top-level declarations
+syn keyword tcklKeyword automaton contract refines
 
-" Rules (lowercase start) - e.g., start, automaton_block
-syn match larkRule "^\s*!\?[_?]\?[a-z]\w*"
+" Inner block keywords (from the ECA logic)
+syn keyword tcklAction initial accepting edge
 
-" Tokens (uppercase start) - e.g., NAME, INTEGER
-syn match larkToken "^\s*_\?[A-Z]\w*"
+" --- 3. Functions & Special Constants ---
+" Built-in functions defined in function_name
+syn keyword tcklFunction copy add_self_loops
 
-" Operators in Lark definition
-syn match larkOperator "|\|:\|(\|)\|\[\|\]\|{\|}\|->\|+\|\*\|?"
+" The 'P' used in contract definitions (e.g., P <= 0.5)
+syn keyword tcklConstant P
 
-" --- 2. Your Specific DSL Keywords ---
+" Infinity constants
+syn match tcklConstant "\c-\?inf"
 
-" Keywords specific to your grammar. 
-" We use 'contained' so they are highlighted even inside Strings (e.g. "automaton")
-syn keyword larkDSLKeyword contained automaton contract refines initial accepting edge
-syn keyword larkDSLKeyword contained copy add_self_loops P
-syn keyword larkDSLType    contained r h p
-syn keyword larkDSLConst   contained true false inf Inf
-syn match   larkDSLNumber  contained "\d\+"
+" --- 4. Types and Suffixes ---
+" Clock constraint types: r, h, p
+syn keyword tcklType r h p
 
-" --- 3. Strings and Regex ---
+" --- 5. Numbers and Percentages ---
+" Matches the PERCENTAGE regex: 0, 0.xx, 1, 1.00
+syn match tcklFloat "\<0\(\.\d*\)\?\>\|\<1\(\.0\+\)\?\>"
 
-" Regex patterns (standard Lark regex)
-" Handles escaped slashes strictly
-syn match regex_symbols contained /\(\(\\\)\@<=\(\\\\\)*\)\@<!\(+\|(\|)\|{\|}\|\[\|\]\|+\|\*\|?\|\.\|\^\|\$\||\)/
-syn region larkRegex start="/" end="/" skip="\\." contains=regex_symbols
+" Matches INTEGER and UNSIGNED_INT
+syn match tcklNumber "-\?\d\+"
 
-" Strings
-" We add 'contains=larkDSL...' so your keywords pop out inside the grammar definitions
-syn region larkString start='"' end='"' skip='\\"' contains=larkDSLKeyword,larkDSLType,larkDSLNumber,larkDSLConst
+" --- 6. Operators ---
+" Comparison operators (<, >, <=, >=)
+syn match tcklOperator "<=\|>=\|<\|>"
 
-" --- 4. Comments ---
+" Structural operators (=, ., comma)
+syn match tcklOperator "=\|\.\|,"
 
-" Standard Lark Comments (//)
-syn match larkComment "//.*$"
+" --- 7. Delimiters ---
+" Braces, Brackets, Parentheses
+syn match tcklDelimiter "[(){}\[\]]"
 
-" Your DSL Comments (#) defined in your grammar
-syn match larkComment "#.*$"
+" --- 8. Identifiers ---
+" Generic names for automata, contracts, events, variables
+" Defined after keywords to ensure keywords take precedence
+syn match tcklIdentifier "\<[a-zA-Z_][a-zA-Z0-9_]*\>"
 
+" --- 9. Highlighting Links ---
 
-" --- 5. Highlighting Links ---
+let b:current_syntax = "tckl"
 
-let b:current_syntax = "lark"
-
-" Lark Meta Links
-hi def link larkStatement   PreProc
-hi def link larkRule        Function
-hi def link larkToken       Type
-hi def link larkOperator    Operator
-hi def link larkRegex       Special
-hi def link larkString      String
-hi def link regex_symbols   SpecialChar
-
-" Custom DSL Links
-hi def link larkDSLKeyword  Keyword
-hi def link larkDSLType     StorageClass
-hi def link larkDSLConst    Constant
-hi def link larkDSLNumber   Number
-
-" Comments
-hi def link larkComment     Comment
+hi def link tcklComment    Comment
+hi def link tcklKeyword    Structure
+hi def link tcklAction     Statement
+hi def link tcklFunction   Function
+hi def link tcklConstant   Constant
+hi def link tcklType       Type
+hi def link tcklFloat      Float
+hi def link tcklNumber     Number
+hi def link tcklOperator   Operator
+hi def link tcklDelimiter  Delimiter
+hi def link tcklIdentifier Identifier
